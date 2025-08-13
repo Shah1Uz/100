@@ -1,0 +1,13 @@
+node_modules
+.git
+.env
+.env.local
+server
+src
+public
+*.log
+.replit
+replit.md
+README*.md
+DEPLOY_GUIDE.md
+build-for-vercel.js

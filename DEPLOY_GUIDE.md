@@ -70,26 +70,49 @@ postgresql://username:password@hostname/database_name?sslmode=require
 
 ## 4. Deployment sozlamalari
 
-**Vercel.json fayli tuzatildi** - runtime versiya xatosi hal qilindi!
+**Frontend va Backend birga deploy qilish uchun:**
+
+### Framework Preset:
+- **Other** yoki **Vite** tanlang
 
 ### Build Command:
 ```bash
-npm run build
+vite build
 ```
 
 ### Output Directory:
-```
+```bash
 dist
 ```
 
 ### Root Directory:
-```
-. (loyiha ildizi)
+```bash
+.
 ```
 
-### Agar runtime xatosi yana chiqsa:
-1. `vercel.json` faylini o'chirib tashlang
-2. Faqat standart Vercel auto-detection ishlatilsin
+### Install Command:
+```bash
+npm install
+```
+
+### Environment Variables (muhim!):
+```
+DATABASE_URL=your_neon_postgres_url
+NODE_ENV=production
+```
+
+## 5. Agar "faqat kod ko'rinsa" muammosi:
+
+1. **Vercel Dashboard'da:**
+   - Settings > Functions 
+   - Node.js Version: **18.x** yoki **20.x**
+
+2. **Build va Output:**
+   - Build Command: `vite build`
+   - Output Directory: `dist`
+
+3. **Routes tuzatish:**
+   - `vercel.json` fayli API va static fayllar uchun yo'llarni belgilaydi
 
 ## 5. Test qilish
 
