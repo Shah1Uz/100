@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="uz">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Kasalxona qidiruv</title>
+  <style>
+    :root{
+      --bg:#0b1020; --muted:#121835; --card:#0f1730; --text:#eaf1ff; --sub:#a9b4d0; --accent:#5b8cff;
+      --ok:#1db954; --warn:#ffb020;
+    }
+    *{box-sizing:border-box}
+    html,body{margin:0;height:100%;font-family:system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,Helvetica,Arial}
+    body{background:linear-gradient(180deg,#0b1020 0%,#101735 100%); color:var(--text)}
+    .wrap{max-width:980px;margin:0 auto;padding:24px}
+    .panel{
+      background:linear-gradient(180deg,rgba(255,255,255,0.04),rgba(255,255,255,0.02));
+      border:1px solid rgba(255,255,255,.08);
+      border-radius:20px; padding:18px 18px 8px; box-shadow:0 20px 60px rgba(0,0,0,.35);
+      backdrop-filter: blur(10px);
+    }
+    h1{font-size:26px;margin:0 0 8px; letter-spacing:.2px}
+    .muted{color:var(--sub); font-size:14px; margin-bottom:16px}
+    .row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+    .seg{
+      background:var(--muted); border:1px solid rgba(255,255,255,.08); border-radius:14px; padding:8px; display:flex; gap:8px; align-items:center;
+    }
+    .seg input{
+      background:transparent;border:0;outline:0;color:var(--text);padding:6px;width:120px
+    }
+    .btn{
+      background:linear-gradient(180deg,#5b8cff,#4676e6); border:0; color:white; padding:10px 14px; border-radius:12px;
+      font-weight:600; cursor:pointer; box-shadow:0 8px 24px rgba(70,118,230,.35); transition:transform .08s ease;
+    }
+    .btn:active{transform:translateY(1px)}
+    .ghost{background:transparent;border:1px solid rgba(255,255,255,.14);color:var(--text)}
+    .list{display:grid; grid-template-columns:1fr; gap:12px; margin-top:16px}
+    @media(min-width:760px){ .list{grid-template-columns:1fr 1fr} }
+    .card{
+      background:var(--card); border:1px solid rgba(255,255,255,.08); border-radius:16px; padding:14px;
+      display:flex; flex-direction:column; gap:6px;
+    }
+    .name{font-size:16px; font-weight:700}
+    .pill{
+      display:inline-flex; gap:6px; align-items:center;
+      background:rgba(91,140,255,.12); color:#cfe0ff; border:1px solid rgba(91,140,255,.35);
+      font-size:12px; padding:4px 8px; border-radius:999px;
+    }
+    .actions{display:flex; gap:8px; margin-top:6px}
+    .link{
+      display:inline-flex; align-items:center; gap:8px; text-decoration:none; color:white;
+      background:linear-gradient(180deg,#2dbe60,#169c4f); padding:8px 12px; border-radius:12px; font-weight:600
+    }
+    .secondary{
+      background:transparent;border:1px solid rgba(255,255,255,.14); padding:8px 12px; border-radius:12px; color:var(--text); text-decoration:none
+    }
+    .empty{padding:16px; border:1px dashed rgba(255,255,255,.2); border-radius:12px; text-align:center; color:var(--sub)}
+    .tag{font-size:12px; color:#cfd8ff}
+    .spinner{display:none;margin-left:8px;border:3px solid rgba(255,255,255,.2);border-top:3px solid #5b8cff;border-radius:50%;width:18px;height:18px;animation:spin 1s linear infinite}
+    @keyframes spin{to{transform:rotate(360deg)}}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="panel">
+      <h1>🏥 Kasalxona qidirish</h1>
+      <div class="muted">Joylashuvingizni oling — yaqin kasalxonalar ro‘yxatini ko‘rsatamiz. Topilmasa radiusni o‘zimiz oshiramiz.</div>
+      <div class="row">
+        <div class="seg">
+          <span>📍</span>
+          <input id="lat" placeholder="Kenglik (lat)" inputmode="decimal">
+          <input id="lon" placeholder="Uzunlik (lon)" inputmode="decimal">
+          <button class="btn ghost" id="geoBtn">GPS</button>
+        </div>
+        <div class="seg">
+          <span>🔎</span>
+          <select id="type" style="background:transparent;border:0;color:#eaf1ff;outline:0">
+            <option value="">Barchasi</option>
+            <option value="hospital">Kasalxona</option>
+            <option value="clinic">Klinika</option>
+          </select>
+          <button class="btn" id="searchBtn">Qidirish</button>
+          <div class="spinner" id="spin"></div>
+        </div>
+      </div>
+    </div>
+
+    <div id="note" class="muted" style="margin:12px 2px;"></div>
+
+    <div id="results" class="list"></div>
+  </div>
+
+<script>
+const api = 'api.php'; // shu papkada tursin
+
+const $lat = document.getElementById('lat');
+const $lon = document.getElementById('lon');
+const $type = document.getElementById('type');
+const $btn  = document.getElementById('searchBtn');
+const $geo  = document.getElementById('geoBtn');
+const $spin = document.getElementById('spin');
+const $note = document.getElementById('note');
+const $res  = document.getElementById('results');
+
+$geo.onclick = () => {
+  if (!navigator.geolocation) return alert('Geolokatsiya qo‘llab-quvvatlanmaydi');
+  $spin.style.display='inline-block';
+  navigator.geolocation.getCurrentPosition(pos=>{
+    $spin.style.display='none';
+    $lat.value = pos.coords.latitude.toFixed(6);
+    $lon.value = pos.coords.longitude.toFixed(6);
+  }, err=>{
+    $spin.style.display='none';
+    alert('Geolokatsiya rad etildi: ' + err.message);
+  }, {enableHighAccuracy:true, timeout:10000, maximumAge:0});
+};
+
+$btn.onclick = async () => {
+  const lat = parseFloat($lat.value);
+  const lon = parseFloat($lon.value);
+  if (Number.isNaN(lat) || Number.isNaN(lon)) {
+    alert('Lat/Lon kiriting yoki GPS tugmasidan foydalaning');
+    return;
+  }
+  $spin.style.display='inline-block';
+  $res.innerHTML = '';
+  $note.textContent = '';
+
+  try{
+    const url = `${api}?lat=${lat}&lon=${lon}&limit=20&type=${encodeURIComponent($type.value)}&auto=1`;
+    const r = await fetch(url);
+    const j = await r.json();
+
+    if (!j.ok) {
+      $note.textContent = 'Xato: ' + (j.error || 'noma’lum');
+      return;
+    }
+    if (j.count === 0) {
+      $note.innerHTML = 'Natija topilmadi. Iltimos, boshqa joydan urinib ko‘ring.';
+      return;
+    }
+    if (j.radius_used_m) {
+      $note.innerHTML = `Topildi: <b>${j.count}</b> ta. Qidiruv radiusi: <b>${(j.radius_used_m/1000).toFixed(1)} km</b>.`;
+    }
+
+    $res.innerHTML = j.results.map(h => {
+      const dist = `Sizdan <b>${h.distance_km} km</b> uzoqlikda`;
+      const phone = h.phone ? `<div class="tag">📞 ${h.phone}</div>` : '';
+      const open  = h.opening_hours ? `<div class="tag">⏰ ${h.opening_hours}</div>` : '';
+      const addr  = h.address ? `<div class="tag">📍 ${h.address}</div>` : '';
+      const type  = h.type ? `<span class="pill">🏥 ${h.type}</span>` : '';
+
+      return `
+        <div class="card">
+          <div class="name">${h.name}</div>
+          <div class="muted">${dist}</div>
+          <div>${type}</div>
+          ${addr}${phone}${open}
+          <div class="actions">
+            <a class="link" href="${h.gmap}" target="_blank" rel="noopener">📍 Xaritada ko‘rish</a>
+            <a class="secondary" href="https://www.openstreetmap.org/?mlat=${h.lat}&mlon=${h.lon}#map=18/${h.lat}/${h.lon}" target="_blank" rel="noopener">OSM</a>
+          </div>
+        </div>`;
+    }).join('');
+  }catch(e){
+    $note.textContent = 'Tarmoq xatosi: ' + e.message;
+  }finally{
+    $spin.style.display='none';
+  }
+};
+</script>
+</body>
+</html>
