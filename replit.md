@@ -68,5 +68,13 @@ Preferred communication style: Simple, everyday language.
 
 ### Infrastructure
 - **Replit**: Development and hosting platform
+- **Vercel**: Production deployment platform with serverless functions
 - **ESBuild**: JavaScript bundler for production builds
 - **PostCSS**: CSS processing with Tailwind integration
+
+### Deployment and Production
+- **Vercel Deployment**: Ready for production deployment with serverless API functions
+- **Environment Variables**: DATABASE_URL for Neon PostgreSQL connection
+- **Build Configuration**: Optimized for Vercel's serverless architecture
+- **API Routes**: `/api/hospitals/search` endpoint for production use
+- **Static Files**: Frontend builds to `dist/` directory for CDN serving
