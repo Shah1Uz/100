@@ -70,9 +70,11 @@ postgresql://username:password@hostname/database_name?sslmode=require
 
 ## 4. Deployment sozlamalari
 
+**Vercel.json fayli tuzatildi** - runtime versiya xatosi hal qilindi!
+
 ### Build Command:
 ```bash
-vite build
+npm run build
 ```
 
 ### Output Directory:
@@ -84,6 +86,10 @@ dist
 ```
 . (loyiha ildizi)
 ```
+
+### Agar runtime xatosi yana chiqsa:
+1. `vercel.json` faylini o'chirib tashlang
+2. Faqat standart Vercel auto-detection ishlatilsin
 
 ## 5. Test qilish
 
