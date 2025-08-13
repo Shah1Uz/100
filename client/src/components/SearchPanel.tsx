@@ -115,7 +115,7 @@ export function SearchPanel({ onSearch, loading }: SearchPanelProps) {
             <Button
               onClick={getCurrentPosition}
               disabled={gpsLoading}
-              className={`px-6 py-3 rounded-xl font-medium transition-all duration-200 flex items-center gap-2 whitespace-nowrap ${
+              className={`px-4 sm:px-6 py-3 rounded-xl font-medium transition-all duration-200 flex items-center gap-2 whitespace-nowrap min-w-[80px] sm:min-w-[100px] ${
                 gpsSuccess 
                   ? 'bg-success hover:bg-success text-white' 
                   : 'bg-card-muted hover:bg-primary/20 border border-white/10 hover:border-primary/30 text-text-primary'
@@ -129,7 +129,7 @@ export function SearchPanel({ onSearch, loading }: SearchPanelProps) {
               ) : (
                 <Navigation className="w-4 h-4" />
               )}
-              <span className="hidden sm:inline">GPS</span>
+              <span>GPS</span>
             </Button>
           </div>
         </div>
